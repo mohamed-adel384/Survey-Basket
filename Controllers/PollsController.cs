@@ -4,10 +4,8 @@
 
 
 
-using Microsoft.AspNetCore.Mvc.ModelBinding;
-using SurveyBasket.Api.Contracts.Requests;
-using SurveyBasket.Api.Contracts.Responses;
-using System.Diagnostics.Contracts;
+
+
 
 namespace SurveyBasket.Api.Controllers
 {
@@ -27,48 +25,58 @@ namespace SurveyBasket.Api.Controllers
 
         [HttpGet("")]
         //[Route("GetAll")]
-        public IActionResult GetAll()
+        public async Task<IActionResult> GetAll()
         {
-            var polls = _pollService.GetAll();
-            var response = polls.Adapt<IEnumerable<poll>>();
+            var polls = await _pollService.GetAllASync();
+            var response = polls.Adapt<IEnumerable<Poll>>();
 
             return Ok(response);
 
         }
 
         [HttpGet("{id}")] // -> /api/polls/1
-        public IActionResult Get([FromRoute]int id)
+        public async Task<IActionResult> Get([FromRoute] int id
+            )
         {
-            var poll = _pollService.GetById(id);
-            
-            var response = poll.Adapt<PollResponse>();
-            return Ok(response);
+            var poll = await _pollService.GetAsync(id);
 
-            //return poll is null ? NotFound(): Ok(poll);
+            var response =  poll.Adapt<PollResponse>();
+            //return Ok(response);
+
+            return poll is null ? NotFound() : Ok(poll);
         }
 
         [HttpPost()]
-        public IActionResult Add([FromBody]  CreatePollRequest request, [FromServices] IValidator<CreatePollRequest>validator)
+        public async Task<IActionResult> Add([FromBody] PollRequest request, [FromServices] IValidator<PollRequest> validator, CancellationToken cancellationToken)
         {
-            
-            var newPoll = _pollService.Add(request.Adapt<poll>() );
-            return CreatedAtAction(nameof(Get),new {id = newPoll.Id }, newPoll);
+
+            var newPoll = await _pollService.AddAsync(request.Adapt<Poll>(), cancellationToken);
+            return CreatedAtAction(nameof(Get), new { id = newPoll.Id }, newPoll);
         }
 
         [HttpPut("{id}")]
-        public IActionResult Update([FromRoute] int id , [FromBody] CreatePollRequest request)
+        public async Task<IActionResult> Update([FromRoute] int id, [FromBody] PollRequest request, CancellationToken cancellationToken = default)
         {
-            var isUpdated = _pollService.Update(id, request.Adapt<poll>());
+            var isUpdated = await _pollService.UpdateAsync(id, request.Adapt<Poll>(),cancellationToken);
             if (!isUpdated)
                 return NotFound();
 
             return NoContent();
         }
 
-        [HttpDelete("{id}")]
-        public IActionResult Delete([FromRoute] int id)
+        [HttpPut("{id}/TogglePublish")]
+        public async Task<IActionResult> TogglePublish([FromRoute] int id, CancellationToken cancellationToken = default)
         {
-            var isDeleted = _pollService.Delete(id);
+            var isUpdated = await _pollService.TogglePublishedStatusAsync(id, cancellationToken);
+            if (!isUpdated) return NotFound();
+
+            
+            return NoContent();
+        }
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> Delete([FromRoute] int id, CancellationToken cancellationToken = default)
+        {
+            var isDeleted = await _pollService.DeleteAsync(id, cancellationToken);
             if (!isDeleted)
                 return NotFound();
             return NoContent();

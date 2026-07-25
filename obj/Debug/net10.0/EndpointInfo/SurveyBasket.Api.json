@@ -32,17 +32,17 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CreatePollRequest"
+                "$ref": "#/components/schemas/PollRequest"
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/CreatePollRequest"
+                "$ref": "#/components/schemas/PollRequest"
               }
             },
             "application/*+json": {
               "schema": {
-                "$ref": "#/components/schemas/CreatePollRequest"
+                "$ref": "#/components/schemas/PollRequest"
               }
             }
           },
@@ -104,17 +104,17 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CreatePollRequest"
+                "$ref": "#/components/schemas/PollRequest"
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/CreatePollRequest"
+                "$ref": "#/components/schemas/PollRequest"
               }
             },
             "application/*+json": {
               "schema": {
-                "$ref": "#/components/schemas/CreatePollRequest"
+                "$ref": "#/components/schemas/PollRequest"
               }
             }
           },
@@ -127,6 +127,33 @@
         }
       },
       "delete": {
+        "tags": [
+          "Polls"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Polls/{id}/TogglePublish": {
+      "put": {
         "tags": [
           "Polls"
         ],
@@ -226,18 +253,32 @@
   },
   "components": {
     "schemas": {
-      "CreatePollRequest": {
+      "PollRequest": {
         "required": [
           "title",
-          "description"
+          "summary",
+          "isPublished",
+          "startAt",
+          "endAt"
         ],
         "type": "object",
         "properties": {
           "title": {
             "type": "string"
           },
-          "description": {
+          "summary": {
             "type": "string"
+          },
+          "isPublished": {
+            "type": "boolean"
+          },
+          "startAt": {
+            "type": "string",
+            "format": "date"
+          },
+          "endAt": {
+            "type": "string",
+            "format": "date"
           }
         }
       },

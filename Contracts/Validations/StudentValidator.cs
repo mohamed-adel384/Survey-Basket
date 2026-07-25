@@ -1,4 +1,6 @@
-﻿namespace SurveyBasket.Api.Contracts.Validations
+﻿using SurveyBasket.Api.Entities;
+
+namespace SurveyBasket.Api.Contracts.Validations
 {
     public class StudentValidator:AbstractValidator<Student>
     {

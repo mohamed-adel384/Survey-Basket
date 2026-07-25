@@ -1,47 +1,67 @@
-﻿namespace SurveyBasket.Api.Services
+﻿
+namespace SurveyBasket.Api.Services
 {
-    public class PollService: IPollService
+    public class PollService(ApplicationDbContext context): IPollService
     {
-        private static readonly List<poll> _polls = [
-           new poll { Id = 1, Title = "Poll 1", Description = "Description for Poll 1" },
-            new poll { Id = 2, Title = "Poll 2", Description = "Description for Poll 2" },
-            ];
+        private readonly ApplicationDbContext _context = context;
 
-       
+        //public PollService()
+        //{
+                
+        //}
 
-        public IEnumerable<poll> GetAll()
+
+
+        public async Task<IEnumerable<Poll>> GetAllASync( CancellationToken cancellationToken = default)
         {
-            return _polls;
+            return await _context.Polls.AsNoTracking().ToListAsync();
         }
-        public poll? GetById(int id)
+        public async Task<Poll?> GetAsync(int id, CancellationToken cancellationToken = default) =>
+
+            await _context.Polls.FindAsync(id);
+
+
+
+        public async Task<Poll> AddAsync(Poll poll, CancellationToken cancellationToken = default)
         {
-            var poll = _polls.SingleOrDefault(p => p.Id == id);
+            await _context.AddAsync(poll);
+            await _context.SaveChangesAsync();
             return poll;
         }
 
-        public poll Add(poll poll)
+        public async Task<bool> UpdateAsync(int id, Poll poll,CancellationToken cancellationToken = default)
         {
-            poll.Id = _polls.Count + 1;
-            _polls.Add(poll);
-            return poll;
-        }
-
-        public bool Update(int id, poll poll)
-        {
-            var currentPoll = GetById(id);
-            if (currentPoll is null)  
+            var currentPoll = await GetAsync(id,cancellationToken);
+            if (currentPoll is null)
                 return false;
             currentPoll.Title = poll.Title;
-            currentPoll.Description = poll.Description;
+            currentPoll.Summary = poll.Summary;
+            currentPoll.StartAt = poll.StartAt;
+            currentPoll.EndAt = poll.EndAt;
+            await _context.SaveChangesAsync(cancellationToken);
             return true;
         }
 
-        public bool Delete(int id)
+        public async Task<bool> DeleteAsync(int id, CancellationToken cancellationToken = default)
         {
-            var poll = GetById(id);
+            var poll = await GetAsync(id, cancellationToken);
             if (poll is null)
                 return false;
-            _polls.Remove(poll);
+            _context.Remove(poll);
+            await _context.SaveChangesAsync(cancellationToken);
+            return true;
+        }
+
+        public async Task<bool> TogglePublishedStatusAsync(int id, CancellationToken cancellationToken = default)
+        {
+            var poll = await GetAsync(id, cancellationToken);
+
+            if(poll is null)
+                return false;
+
+            poll.IsPublished = !poll.IsPublished;
+
+            await _context.SaveChangesAsync(cancellationToken);
             return true;
         }
     }

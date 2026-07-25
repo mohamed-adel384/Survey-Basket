@@ -1,14 +1,18 @@
 
 
 
+using Microsoft.EntityFrameworkCore;
 using SurveyBasket.Api;
+using SurveyBasket.Api.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
+
+
 
 // Add services to the container.
 
 builder.Services
-    .AddDependencies()
+    .AddDependencies(builder.Configuration)
     .AddMapsterConf()
     .AddFluentValidationConf();
 

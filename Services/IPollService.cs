@@ -2,14 +2,16 @@
 {
     public interface IPollService
     {
-        IEnumerable<poll> GetAll();
+        Task<IEnumerable<Poll>> GetAllASync( CancellationToken cancellationToken = default);
 
-        poll? GetById(int id);
+       Task <Poll?> GetAsync(int id, CancellationToken cancellationToken = default);
 
-        poll Add(poll poll);
-        bool Update(int id, poll poll);
-        bool Delete(int id);
-        
+        Task<Poll> AddAsync(Poll poll, CancellationToken cancellationToken = default);
+        Task<bool> UpdateAsync(int id, Poll poll, CancellationToken cancellationToken = default);
+       Task <bool> DeleteAsync(int id, CancellationToken cancellationToken = default);
+
+        Task<bool> TogglePublishedStatusAsync(int id, CancellationToken cancellationToken = default);
+
 
     }
 }

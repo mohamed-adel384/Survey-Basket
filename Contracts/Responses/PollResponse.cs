@@ -4,7 +4,10 @@
         (
         int Id,
         string Title,
-        string Notes
+        string Summary,
+        bool isPublished,
+        DateOnly StartAt,
+        DateOnly EndAt
         );
     
 }
